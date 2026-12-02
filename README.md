@@ -1,5 +1,6 @@
 # PhysEngine3D — Custom C++17 3D Physics & RPG Engine Foundation
 
+![C++17 Physics & Controller CI](https://github.com/RIshikumar09703/PhysEngine3D/actions/workflows/ci.yml/badge.svg)
 ![C++17](https://img.shields.io/badge/C%2B%2B-17-blue.svg)
 ![OpenGL](https://img.shields.io/badge/OpenGL-3.3%20Core-green.svg)
 ![Dependencies](https://img.shields.io/badge/Math%20Dependencies-Zero%20(No%20GLM)-orange.svg)
