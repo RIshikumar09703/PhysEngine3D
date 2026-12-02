@@ -1,0 +1,45 @@
+name: C++17 Physics & Controller CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test-ubuntu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build & Run Unit Tests (Linux g++)
+        run: |
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror \
+            -Isrc/core \
+            tests/run_tests.cpp \
+            src/core/PhysicsEngine.cpp \
+            src/core/CharacterController.cpp \
+            -o run_tests
+          ./run_tests
+
+  test-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+      - name: Build & Run Unit Tests (Windows UCRT64 g++)
+        run: |
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror \
+            -Isrc/core \
+            tests/run_tests.cpp \
+            src/core/PhysicsEngine.cpp \
+            src/core/CharacterController.cpp \
+            -static -o run_tests.exe
+          ./run_tests.exe

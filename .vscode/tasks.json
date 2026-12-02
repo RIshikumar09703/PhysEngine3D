@@ -1,0 +1,51 @@
+﻿{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "type": "cppbuild",
+            "label": "Build 3D Engine Sandbox",
+            "command": "C:\\msys64\\ucrt64\\bin\\g++.exe",
+            "args": [
+                "-std=c++17",
+                "-Wall",
+                "-Wextra",
+                "-I${workspaceFolder}/src/core",
+                "${workspaceFolder}/src/app/main.cpp",
+                "${workspaceFolder}/src/core/PhysicsEngine.cpp",
+                "${workspaceFolder}/src/core/CharacterController.cpp",
+                "C:/Users/user/Downloads/glad/src/glad.c",
+                "-IC:/Users/user/Downloads/glad/include",
+                "-IC:/Users/user/Downloads/glfw-3.4.bin.WIN64/glfw-3.4.bin.WIN64/include",
+                "-LC:/Users/user/Downloads/glfw-3.4.bin.WIN64/glfw-3.4.bin.WIN64/lib-mingw-w64",
+                "-lglfw3",
+                "-lopengl32",
+                "-lgdi32",
+                "-static",
+                "-o",
+                "${workspaceFolder}/main.exe"
+            ],
+            "options": {
+                "cwd": "C:\\msys64\\ucrt64\\bin"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        },
+        {
+            "type": "shell",
+            "label": "Build & Run Unit Tests",
+            "command": "C:\\msys64\\ucrt64\\bin\\g++.exe -std=c++17 -Wall -Wextra -I\"${workspaceFolder}/src/core\" \"${workspaceFolder}/tests/run_tests.cpp\" \"${workspaceFolder}/src/core/PhysicsEngine.cpp\" \"${workspaceFolder}/src/core/CharacterController.cpp\" -static -o \"${workspaceFolder}/tests/run_tests.exe\" && \"${workspaceFolder}/tests/run_tests.exe\"",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": "test"
+        }
+    ]
+}
