@@ -7,6 +7,7 @@
 #include "Broadphase.h"
 #include "PhysicsEngine.h"
 #include "CharacterController.h"
+#include "ecs.hpp"
 
 using namespace PhysMath;
 
@@ -164,10 +165,65 @@ void testCharacterController() {
     }
 }
 
+void testECS() {
+    std::cout << "--- Running Sparse-Set ECS Tests ---\n";
+    using namespace ECS;
+
+    Registry reg;
+
+    // 1. Entity creation & generational recycling
+    EntityID e1 = reg.create();
+    EntityID e2 = reg.create();
+    EXPECT_TRUE(reg.isAlive(e1));
+    EXPECT_TRUE(reg.isAlive(e2));
+    EXPECT_TRUE(reg.aliveCount() == 2);
+
+    reg.add<Transform>(e1, Transform{{1.0f, 2.0f, 3.0f}});
+    reg.add<Health>(e1, Health{80.0f, 100.0f, 0.0f});
+    reg.add<Transform>(e2, Transform{{4.0f, 5.0f, 6.0f}});
+
+    // Destroy e1 -> stale handle must report dead, recycled slot gets bumped generation
+    reg.destroy(e1);
+    EXPECT_TRUE(!reg.isAlive(e1));
+    EXPECT_TRUE(!reg.has<Transform>(e1));
+    EXPECT_TRUE(reg.aliveCount() == 1);
+
+    EntityID e3 = reg.create();
+    EXPECT_TRUE(e3.index == e1.index);
+    EXPECT_TRUE(e3.generation == e1.generation + 1u);
+    EXPECT_TRUE(e3 != e1);
+    EXPECT_TRUE(reg.isAlive(e3));
+    EXPECT_TRUE(!reg.has<Transform>(e3)); // Old components were stripped on destroy
+
+    // 2. Swap-and-pop dense packing & multi-component view iteration
+    reg.add<Transform>(e3, Transform{{10.0f, 0.0f, 0.0f}});
+    reg.add<Health>(e3, Health{50.0f, 100.0f, 0.0f});
+    reg.add<CombatStats>(e3, CombatStats{30.0f, 8.0f, 1.5f, 0.5f, 0.0f});
+
+    // e2 only has Transform (no Health), so each<Transform, Health> should visit only e3
+    int visited = 0;
+    reg.each<Transform, Health>([&](EntityID id, Transform& tr, Health& hp) {
+        ++visited;
+        EXPECT_TRUE(id == e3);
+        tr.position.x += 5.0f;
+        hp.current -= 10.0f;
+    });
+
+    EXPECT_TRUE(visited == 1);
+    EXPECT_APPROX(reg.get<Transform>(e3).position.x, 15.0f, 1e-5f);
+    EXPECT_APPROX(reg.get<Health>(e3).current, 40.0f, 1e-5f);
+
+    // 3. Explicit component removal
+    reg.remove<Health>(e3);
+    EXPECT_TRUE(!reg.has<Health>(e3));
+    EXPECT_TRUE(reg.count<Health>() == 0);
+}
+
 int main() {
     testMath();
     testPhysics();
     testCharacterController();
+    testECS();
 
     std::cout << "\n========================================\n";
     std::cout << "Tests Passed: " << g_passed << " | Failed: " << g_failed << "\n";
